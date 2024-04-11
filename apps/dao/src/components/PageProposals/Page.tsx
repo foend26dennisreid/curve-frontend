@@ -7,7 +7,7 @@ import styled from 'styled-components'
 import { breakpoints, scrollToTop } from '@/ui/utils'
 import usePageOnMount from '@/hooks/usePageOnMount'
 
-import Dao from '@/components/PageProposals/index'
+import Proposals from '@/components/PageProposals/index'
 import DocumentHead from '@/layout/DocumentHead'
 import Settings from '@/layout/Settings'
 import Spinner, { SpinnerWrapper } from '@/ui/Spinner'
@@ -25,10 +25,10 @@ const Page: NextPage = () => {
 
   return (
     <>
-      <DocumentHead title="" />
+      <DocumentHead title="Proposals" />
       <Container>
         {rChainId ? (
-          <Dao />
+          <Proposals />
         ) : (
           <SpinnerWrapper minHeight="50vh">
             <Spinner />
