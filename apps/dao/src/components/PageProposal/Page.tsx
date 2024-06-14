@@ -9,7 +9,6 @@ import usePageOnMount from '@/hooks/usePageOnMount'
 
 import Proposal from '@/components/PageProposal/index'
 import DocumentHead from '@/layout/DocumentHead'
-import Settings from '@/layout/Settings'
 
 const Page: NextPage = () => {
   const params = useParams()
@@ -24,7 +23,7 @@ const Page: NextPage = () => {
 
   return (
     <>
-      <DocumentHead title="" />
+      <DocumentHead title={rProposalId} />
       <Container>
         <Proposal routerParams={{ rProposalId }} />
       </Container>
