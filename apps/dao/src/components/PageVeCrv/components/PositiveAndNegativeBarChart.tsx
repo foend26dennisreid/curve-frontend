@@ -1,28 +1,16 @@
-import React, { PureComponent } from 'react'
-import {
-  BarChart,
-  Bar,
-  Cell,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ReferenceLine,
-  ResponsiveContainer,
-} from 'recharts'
-import { t } from '@lingui/macro'
+import React from 'react'
+import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer } from 'recharts'
 
 import { formatNumber } from 'ui/src/utils'
 
-import PositiveAndNegativeBarChartCustomTooltip from './PositiveAndNegativeBarChartCustomTooltip'
+import PositiveAndNegativeBarChartTooltip from './PositiveAndNegativeBarChartTooltip'
 
-type Props = {
+type PositiveAndNegativeBarChartProps = {
   data: VeCrvDailyLock[]
   height?: number
 }
 
-const PositiveAndNegativeBarChart = ({ data, height = 500 }: Props) => {
+const PositiveAndNegativeBarChart: React.FC<PositiveAndNegativeBarChartProps> = ({ data, height = 500 }) => {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart
@@ -53,7 +41,7 @@ const PositiveAndNegativeBarChart = ({ data, height = 500 }: Props) => {
           tickFormatter={(value) => `${formatNumber(value, { showDecimalIfSmallNumberOnly: true })}`}
           tickCount={10}
         />
-        <Tooltip content={PositiveAndNegativeBarChartCustomTooltip} cursor={{ opacity: 0.3 }} />
+        <Tooltip content={PositiveAndNegativeBarChartTooltip} cursor={{ opacity: 0.3 }} />
         <ReferenceLine y={0} stroke="#000" opacity={0.3} />
         <Bar dataKey="amount" label={false} fill="#8884d8">
           {data.map((entry, index) => (

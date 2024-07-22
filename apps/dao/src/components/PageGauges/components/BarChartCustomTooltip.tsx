@@ -44,7 +44,7 @@ const BarChartCustomTooltip = ({ active, payload }: TooltipProps<ValueType, Name
 }
 
 const TooltipWrapper = styled.div`
-  background-color: var(--page--background-color);
+  background-color: var(--summary_content--background-color);
   padding: var(--spacing-3);
   border-radius: var(--border-radius-1);
   display: flex;
