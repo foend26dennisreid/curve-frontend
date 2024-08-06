@@ -6,7 +6,7 @@ import useStore from '@/store/useStore'
 import { formatNumber, convertToLocaleTimestamp } from '@/ui/utils'
 
 import Box from '@/ui/Box'
-import Spinner from '../components/Spinner'
+import Spinner from '../../Spinner'
 import ErrorMessage from '@/components/ErrorMessage'
 import VeCrvFeesChart from '../VeCrvFeesChart'
 
