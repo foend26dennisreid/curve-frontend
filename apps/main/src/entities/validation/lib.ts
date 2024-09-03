@@ -1,6 +1,6 @@
-import { type ValidatedData } from '@/entities/validation/types'
+import { type ValidatedData } from '@/shared/validation/types'
 import { create, enforce, only, type Suite } from 'vest'
-import { extendEnforce } from '@/entities/validation/enforce-extension'
+import { extendEnforce } from '@/shared/validation/enforce-extension'
 
 extendEnforce(enforce)
 
