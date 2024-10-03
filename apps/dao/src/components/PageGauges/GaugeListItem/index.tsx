@@ -8,15 +8,16 @@ import useStore from '@/store/useStore'
 import Box from '@/ui/Box'
 import IconButton from '@/ui/IconButton'
 import Icon from '@/ui/Icon'
-import LineChartComponent from '@/components/Charts/LineChartComponent'
 import Spinner, { SpinnerWrapper } from '@/ui/Spinner'
 import ErrorMessage from '@/components/ErrorMessage'
-import TitleComp from './TitleComp'
-import GaugeListColumns from './GaugeListColumns'
-import GaugeWeightVotesColumns from './GaugeWeightVotesColumns'
 import InternalLinkButton from '@/components/InternalLinkButton'
-import VoteGaugeField from '../GaugeVoting/VoteGaugeField'
-import GaugeDetails from './GaugeDetails'
+
+import LineChartComponent from '@/components/Charts/LineChartComponent'
+import TitleComp from '@/components/PageGauges/GaugeListItem/TitleComp'
+import GaugeListColumns from '@/components/PageGauges/GaugeListItem/GaugeListColumns'
+import GaugeWeightVotesColumns from '@/components/PageGauges/GaugeListItem/GaugeWeightVotesColumns'
+import VoteGaugeField from '@/components/PageGauges/GaugeVoting/VoteGaugeField'
+import GaugeDetails from '@/components/PageGauges/GaugeListItem/GaugeDetails'
 
 type Props = {
   gaugeData: GaugeFormattedData
@@ -52,7 +53,7 @@ const GaugeListItem = ({
   }, [gaugeData.address, gaugeWeightHistoryMapper, getHistoricGaugeWeights, open])
 
   return (
-    <GaugeBox onClick={() => setOpen(!open)} addUserVote={addUserVote}>
+    <GaugeBox onClick={() => setOpen(!open)} addUserVote={addUserVote} open={open}>
       <DataComp gridTemplateColumns={gridTemplateColumns}>
         <TitleComp gaugeData={gaugeData} imageBaseUrl={imageBaseUrl} />
         {userGaugeWeightVoteData ? (
@@ -65,14 +66,14 @@ const GaugeListItem = ({
         </StyledIconButton>
       </DataComp>
       {open && (
-        <OpenContainer>
+        <OpenContainer
+          onClick={(e?: React.MouseEvent) => {
+            e?.stopPropagation()
+          }}
+        >
           <ChartWrapper>
             {userGaugeVote && powerUsed && userGaugeWeightVoteData && (
-              <VoteGaugeFieldWrapper
-                onClick={(e?: React.MouseEvent) => {
-                  e?.stopPropagation()
-                }}
-              >
+              <VoteGaugeFieldWrapper>
                 <VoteGaugeField powerUsed={powerUsed} userGaugeVoteData={userGaugeWeightVoteData} />
               </VoteGaugeFieldWrapper>
             )}
@@ -98,8 +99,13 @@ const GaugeListItem = ({
               )}
           </ChartWrapper>
           <GaugeDetails gaugeData={gaugeData} />
-          <Box flex flexGap={'var(--spacing-3)'} flexAlignItems={'center'} margin={'auto auto auto 0'}>
-            <InternalLinkButton to={`/gauges/${gaugeData.address}`}>{t`VIEW GAUGE`}</InternalLinkButton>
+          <Box
+            flex
+            flexGap={'var(--spacing-3)'}
+            flexAlignItems={'center'}
+            margin={'var(--spacing-2) 0 var(--spacing-2) auto'}
+          >
+            <InternalLinkButton to={`/gauges/${gaugeData.address}`}>{t`VISIT GAUGE`}</InternalLinkButton>
           </Box>
         </OpenContainer>
       )}
@@ -107,17 +113,16 @@ const GaugeListItem = ({
   )
 }
 
-const GaugeBox = styled.div<{ addUserVote: boolean }>`
+const GaugeBox = styled.div<{ addUserVote: boolean; open: boolean }>`
   display: grid;
-  padding: var(--spacing-2) 0 calc(var(--spacing-2) + var(--spacing-1));
+  padding: calc(var(--spacing-2) + var(--spacing-1)) var(--spacing-3) calc(var(--spacing-2) + var(--spacing-1));
   gap: var(--spacing-1);
   border-bottom: 1px solid var(--gray-500a20);
   ${({ addUserVote }) => addUserVote && 'border: 1px solid inherit;'}
   &:hover {
     cursor: pointer;
-  }
-  &:last-child {
-    border-bottom: none;
+    background-color: var(--table_row--hover--color);
+    ${({ open }) => open && 'background-color: inherit;'}
   }
 `
 
@@ -136,6 +141,7 @@ const OpenContainer = styled.div`
   flex-direction: column;
   padding: var(--spacing-3) var(--spacing-1) 0;
   gap: var(--spacing-2);
+  cursor: default;
 `
 
 const ChartWrapper = styled.div`
