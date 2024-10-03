@@ -1,2 +1,2 @@
 export * from './query-keys'
-export * from './chain-validation'
+export * from './validation'
