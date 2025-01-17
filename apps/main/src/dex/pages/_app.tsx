@@ -17,7 +17,7 @@ import GlobalStyle from '@main/globalStyle'
 import usePageVisibleInterval from '@main/hooks/usePageVisibleInterval'
 import Page from '@main/layout/default'
 import { dynamicActivate, initTranslation } from '@ui-kit/lib/i18n'
-import { messages as messagesEn } from '@main/locales/en/messages.js'
+import { messages as messagesEn } from '@/locales/en/messages.js'
 import curvejsApi from '@main/lib/curvejs'
 import useStore from '@main/store/useStore'
 import { QueryProvider } from '@ui/QueryProvider'
@@ -88,7 +88,7 @@ function CurveApp({ Component }: AppProps) {
     const parsedLocale = rLocale?.value ?? 'en'
     initTranslation(i18n, parsedLocale)
     ;(async () => {
-      let data = await import(`@main/locales/${parsedLocale}/messages`)
+      let data = await import(`@/locales/${parsedLocale}/messages`)
       dynamicActivate(parsedLocale, data)
     })()
     ;(async () => {

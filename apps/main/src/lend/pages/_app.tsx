@@ -14,7 +14,7 @@ import { ThemeProvider } from '@ui-kit/shared/ui/ThemeProvider'
 import GlobalStyle from '@lend/globalStyle'
 import Page from '@lend/layout/index'
 import { dynamicActivate, initTranslation } from '@ui-kit/lib/i18n'
-import { messages as messagesEn } from '@lend/locales/en/messages.js'
+import { messages as messagesEn } from '@/locales/en/messages.js'
 import networks from '@lend/networks'
 import { getPageWidthClassName } from '@lend/store/createLayoutSlice'
 import useStore from '@lend/store/useStore'
@@ -62,7 +62,7 @@ function CurveApp({ Component }: AppProps) {
     const parsedLocale = rLocale?.value ?? 'en'
     initTranslation(i18n, parsedLocale)
     ;(async () => {
-      let data = await import(`@lend/locales/${parsedLocale}/messages`)
+      let data = await import(`@/locales/${parsedLocale}/messages`)
       dynamicActivate(parsedLocale, data)
     })()
 

@@ -16,7 +16,7 @@ import { dynamicActivate, initTranslation, updateAppLocale } from '@ui-kit/lib/i
 import { connectWalletLocales, initOnboard } from '@ui-kit/features/connect-wallet'
 import { getLocaleFromUrl } from '@dao/utils'
 import { getIsMobile, getPageWidthClassName, isSuccess } from '@ui/utils'
-import { messages as messagesEn } from '@dao/locales/en/messages.js'
+import { messages as messagesEn } from '@/locales/en/messages.js'
 import networks from '@dao/networks'
 import useStore from '@dao/store/useStore'
 import { REFRESH_INTERVAL } from '@dao/constants'
@@ -75,7 +75,7 @@ function CurveApp({ Component }: AppProps) {
     const parsedLocale = rLocale?.value ?? 'en'
     initTranslation(i18n, parsedLocale)
     ;(async () => {
-      let data = await import(`@dao/locales/${parsedLocale}/messages`)
+      let data = await import(`@/locales/${parsedLocale}/messages`)
       dynamicActivate(parsedLocale, data)
     })()
     setLocale(parsedLocale)
