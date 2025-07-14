@@ -1,26 +1,26 @@
 import meanBy from 'lodash/meanBy'
 import { useMemo } from 'react'
 import { CRVUSD_ADDRESS } from '@/loan/constants'
-import { useCrvUsdSnapshots } from '@/loan/entities/crvusd-snapshots'
 import networks from '@/loan/networks'
 import useStore from '@/loan/store/useStore'
 import { ChainId, Llamma } from '@/loan/types/loan.types'
 import { Address } from '@curvefi/prices-api'
+import { useCrvUsdSnapshots } from '@ui-kit/entities/crvusd-snapshots'
 import { MarketDetailsProps } from '@ui-kit/shared/ui/MarketDetails'
 
 type UseMarketDetailsProps = {
-  rChainId: ChainId
+  chainId: ChainId
   llamma: Llamma | null | undefined
   llammaId: string
 }
 
-export const useMarketDetails = ({ rChainId, llamma, llammaId }: UseMarketDetailsProps): MarketDetailsProps => {
+export const useMarketDetails = ({ chainId, llamma, llammaId }: UseMarketDetailsProps): MarketDetailsProps => {
   const loanDetails = useStore((state) => state.loans.detailsMapper[llammaId ?? ''])
   const usdRatesLoading = useStore((state) => state.usdRates.loading)
   const collateralUsdRate = useStore((state) => state.usdRates.tokens[llamma?.collateral ?? ''])
   const borrowedUsdRate = useStore((state) => state.usdRates.tokens[CRVUSD_ADDRESS])
   const { data: crvUsdSnapshots, isLoading: isSnapshotsLoading } = useCrvUsdSnapshots({
-    blockchainId: networks[rChainId as keyof typeof networks].id,
+    blockchainId: networks[chainId as keyof typeof networks]?.id,
     contractAddress: llamma?.controller as Address,
   })
 
