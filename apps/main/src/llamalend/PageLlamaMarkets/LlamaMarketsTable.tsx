@@ -1,63 +1,33 @@
 import lodash from 'lodash'
 import { useCallback, useMemo, useState } from 'react'
 import { type LlamaMarketsResult } from '@/llamalend/entities/llama-markets'
+import { LlamaListFilterChips } from '@/llamalend/PageLlamaMarkets/chips/LlamaListFilterChips'
+import { MarketsFilterChips } from '@/llamalend/PageLlamaMarkets/chips/MarketsFilterChips'
 import { DEFAULT_SORT, LLAMA_MARKET_COLUMNS } from '@/llamalend/PageLlamaMarkets/columns'
 import { LlamaMarketColumnId } from '@/llamalend/PageLlamaMarkets/columns.enum'
 import {
-  createLlamaMarketsMobileColumns,
-  getColumnVariant,
-  LLAMA_MARKETS_COLUMN_OPTIONS,
-} from '@/llamalend/PageLlamaMarkets/hooks/useLlamaMarketsColumnVisibility'
-import { useLlamaMarketSortOptions } from '@/llamalend/PageLlamaMarkets/hooks/useLlamaMarketSortOptions'
-import { LendingMarketsFilters } from '@/llamalend/PageLlamaMarkets/LendingMarketsFilters'
-import { LlamaMarketExpandedPanel } from '@/llamalend/PageLlamaMarkets/LlamaMarketExpandedPanel'
-import { MarketsFilterChips } from '@/llamalend/PageLlamaMarkets/MarketsFilterChips'
-import {
-  ExpandedState,
-  getCoreRowModel,
-  getExpandedRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
-  SortingState,
-  useReactTable,
-} from '@tanstack/react-table'
+  maxMultiSortColCount,
+  useLlamaMarketSortOptions,
+} from '@/llamalend/PageLlamaMarkets/hooks/useLlamaMarketSortOptions'
+import { ExpandedState, useReactTable } from '@tanstack/react-table'
 import { useUserProfileStore } from '@ui-kit/features/user-profile'
 import { SMALL_POOL_TVL } from '@ui-kit/features/user-profile/store'
-import { useIsMobile, useIsTablet } from '@ui-kit/hooks/useBreakpoints'
+import { useIsTablet } from '@ui-kit/hooks/useBreakpoints'
 import { useSortFromQueryString } from '@ui-kit/hooks/useSortFromQueryString'
 import { t } from '@ui-kit/lib/i18n'
-import { DataTable } from '@ui-kit/shared/ui/DataTable'
+import { DataTable, getTableModels } from '@ui-kit/shared/ui/DataTable'
 import { type Option, SelectFilter } from '@ui-kit/shared/ui/DataTable/SelectFilter'
 import { TableFilters, useColumnFilters } from '@ui-kit/shared/ui/DataTable/TableFilters'
-import { useVisibilitySettings } from '@ui-kit/shared/ui/DataTable/TableVisibilitySettingsPopover'
+import { useSearch } from './hooks/useSearch'
+import { useVisibility } from './hooks/useVisibility'
+import { LendingMarketsFilters } from './LendingMarketsFilters'
+import { LlamaMarketExpandedPanel } from './LlamaMarketExpandedPanel'
 
 const { isEqual } = lodash
 const TITLE = 'Llamalend Markets' // not using the t`` here as the value is used as a key in the local storage
 
-/**
- * Hook to manage the visibility of columns in the Llama Markets table.
- * The visibility on mobile is based on the sort field.
- * On larger devices, it uses the visibility settings that may be customized by the user.
- */
-const useVisibility = (sorting: SortingState, hasPositions: boolean | undefined) => {
-  const sortField = (sorting.length ? sorting : DEFAULT_SORT)[0].id as LlamaMarketColumnId
-  const variant = getColumnVariant(hasPositions)
-  const visibilitySettings = useVisibilitySettings(TITLE, LLAMA_MARKETS_COLUMN_OPTIONS, variant, LLAMA_MARKET_COLUMNS)
-  const columnVisibility = useMemo(() => createLlamaMarketsMobileColumns(sortField), [sortField])
-  return { sortField, ...visibilitySettings, ...(useIsMobile() && { columnVisibility }) }
-}
-
 const useDefaultLlamaFilter = (minLiquidity: number) =>
   useMemo(() => [{ id: LlamaMarketColumnId.LiquidityUsd, value: [minLiquidity, null] }], [minLiquidity])
-
-const useSearch = (columnFiltersById: Record<string, unknown>, setColumnFilter: (id: string, value: unknown) => void) =>
-  [
-    (columnFiltersById[LlamaMarketColumnId.Assets] as string) ?? '',
-    useCallback(
-      (search: string) => setColumnFilter(LlamaMarketColumnId.Assets, search || undefined),
-      [setColumnFilter],
-    ),
-  ] as const
 
 export const LlamaMarketsTable = ({
   onReload,
@@ -76,23 +46,19 @@ export const LlamaMarketsTable = ({
   const defaultFilters = useDefaultLlamaFilter(minLiquidity)
   const [columnFilters, columnFiltersById, setColumnFilter, resetFilters] = useColumnFilters(TITLE, defaultFilters)
   const [sorting, onSortingChange] = useSortFromQueryString(DEFAULT_SORT)
-  const { columnSettings, columnVisibility, toggleVisibility, sortField } = useVisibility(sorting, hasPositions)
-  const [expanded, setExpanded] = useState<ExpandedState>({})
+  const { columnSettings, columnVisibility, toggleVisibility, sortField } = useVisibility(TITLE, sorting, 'noPositions')
+  const [expanded, onExpandedChange] = useState<ExpandedState>({})
   const [searchText, onSearch] = useSearch(columnFiltersById, setColumnFilter)
 
   const table = useReactTable({
     columns: LLAMA_MARKET_COLUMNS,
     data,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    // only pass the filtered model once loaded, it causes an error: https://github.com/TanStack/table/issues/5026
-    getFilteredRowModel: result && getFilteredRowModel(),
-    onExpandedChange: setExpanded,
-    getExpandedRowModel: getExpandedRowModel(),
     autoResetPageIndex: false, // autoreset causing stack too deep issues when receiving new data
     state: { expanded, sorting, columnVisibility, columnFilters },
     onSortingChange,
-    maxMultiSortColCount: 3, // allow 3 columns to be sorted at once while holding shift
+    onExpandedChange,
+    maxMultiSortColCount,
+    ...getTableModels(result),
   })
 
   return (
@@ -128,10 +94,15 @@ export const LlamaMarketsTable = ({
             columnFiltersById={columnFiltersById}
             setColumnFilter={setColumnFilter}
             hasFilters={columnFilters.length > 0 && !isEqual(columnFilters, defaultFilters)}
-            hasPositions={hasPositions}
-            hasFavorites={hasFavorites}
             resetFilters={resetFilters}
-          />
+          >
+            <LlamaListFilterChips
+              hasPositions={hasPositions}
+              hasFavorites={hasFavorites}
+              columnFiltersById={columnFiltersById}
+              setColumnFilter={setColumnFilter}
+            />
+          </MarketsFilterChips>
         }
         sort={
           <SelectFilter
