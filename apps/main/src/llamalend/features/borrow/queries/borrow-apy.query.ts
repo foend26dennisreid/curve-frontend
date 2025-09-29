@@ -29,12 +29,14 @@ const convertRates = ({
   ...(lendApr && { lendApr: +lendApr }),
 })
 
+const [isGetter, useAPI] = [true, true] as const
+
 export const { useQuery: useMarketRates } = queryFactory({
   queryKey: ({ chainId, poolId }: BorrowApyParams) => [...rootKeys.pool({ chainId, poolId }), 'market-rates'] as const,
   queryFn: async ({ poolId }: BorrowApyQuery) => {
     const market = getLlamaMarket(poolId)
     return market instanceof LendMarketTemplate
-      ? convertRates(await market.stats.rates())
+      ? convertRates(await market.stats.rates(isGetter, useAPI))
       : convertRates({ borrowApr: (await market.stats.parameters()).rate })
   },
   validationSuite: llamaApiValidationSuite,
